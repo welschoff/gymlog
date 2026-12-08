@@ -65,6 +65,59 @@ export async function getWorkouts(limit?: number) {
   return workouts || [];
 }
 
+export async function getWorkoutDetails(workoutId: string) {
+  const user = await getUser();
+  const supabase = await createClient();
+
+  const { data: workout, error } = await supabase
+    .from('workouts')
+    .select(
+      'workout_sets(id, exercise_id, weight, reps, set_order, is_completed)',
+    )
+    .eq('id', workoutId)
+    .eq('user_id', user.id)
+    .order('set_order', {
+      referencedTable: 'workout_sets',
+      ascending: true,
+    })
+    .maybeSingle();
+
+  if (error) {
+    console.error('Fehler beim Laden der Workout-Details:', error);
+    throw new Error('Failed to load workout details.');
+  }
+
+  const workoutSets = workout?.workout_sets ?? [];
+  if (workoutSets.length === 0) {
+    return [];
+  }
+
+  const exerciseIds = [...new Set(workoutSets.map((set) => set.exercise_id))];
+  const { data: exercises, error: exercisesError } = await supabase
+    .from('exercises')
+    .select('id, name')
+    .in('id', exerciseIds);
+
+  if (exercisesError) {
+    console.error('Fehler beim Laden der Übungen:', exercisesError);
+    throw new Error('Failed to load workout exercises.');
+  }
+
+  const exerciseNames = new Map(
+    exercises.map((exercise) => [exercise.id, exercise.name]),
+  );
+
+  return workoutSets.map((set) => ({
+    id: set.id,
+    exerciseId: set.exercise_id,
+    weight: set.weight,
+    reps: set.reps,
+    set_order: set.set_order,
+    is_completed: set.is_completed,
+    exerciseName: exerciseNames.get(set.exercise_id) ?? null,
+  }));
+}
+
 export async function deleteWorkout(workoutId: string) {
   const user = await getUser();
   const supabase = await createClient();
