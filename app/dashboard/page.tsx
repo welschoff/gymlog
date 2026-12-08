@@ -1,10 +1,10 @@
 import LastSevenDaysCard from './components/LastSevenDaysCard';
 import WorkoutList from './components/WorkoutList'; // <--- Neu importieren
-import { getRecentWorkouts } from '@/lib/supabase/workouts';
+import { getWorkouts } from '@/lib/supabase/workouts';
 import Link from 'next/link';
 
 export default async function DashboardPage() {
-  const recentWorkouts = await getRecentWorkouts();
+  const recentWorkouts = await getWorkouts(5);
 
   return (
     <div className="p-5">

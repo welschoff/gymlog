@@ -41,18 +41,28 @@ export async function getLastSevenDaysWorkouts() {
   return workouts || [];
 }
 
-export async function getRecentWorkouts() {
+export async function getWorkouts(limit?: number) {
   const user = await getUser();
   const supabase = await createClient();
 
-  const { data: recentWorkouts } = await supabase
+  let query = supabase
     .from('workouts')
     .select('id, name, started_at, completed_at')
     .eq('user_id', user.id)
-    .order('started_at', { ascending: false })
-    .limit(5);
+    .order('started_at', { ascending: false });
 
-  return recentWorkouts;
+  if (limit !== undefined) {
+    query = query.limit(limit);
+  }
+
+  const { data: workouts, error } = await query;
+
+  if (error) {
+    console.error('Fehler beim Laden der Workouts:', error);
+    return [];
+  }
+
+  return workouts || [];
 }
 
 export async function deleteWorkout(workoutId: string) {
