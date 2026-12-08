@@ -1,4 +1,5 @@
 'use client';
+import { Trash2 } from 'lucide-react';
 import { Workout } from '@/app/types/workout';
 
 type WorkoutCardProps = Workout & {
@@ -20,7 +21,15 @@ function WorkoutCard({ ...props }: WorkoutCardProps) {
           <span>{formattedDate}</span>
         </div>
       </div>
-      <button onClick={() => props.onDelete()}>Löschen</button>
+      <button
+        type="button"
+        onClick={props.onDelete}
+        aria-label="Workout löschen"
+        title="Workout löschen"
+        className="text-secondary hover:text-red-400"
+      >
+        <Trash2 size={18} aria-hidden="true" />
+      </button>
     </div>
   );
 }
