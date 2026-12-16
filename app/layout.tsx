@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { JetBrains_Mono, Barlow_Condensed } from 'next/font/google';
 import Navbar from './components/navbar/Navbar';
+import LogoutButton from './components/LogoutButton';
 
 export const metadata: Metadata = {
   title: 'Create Next App',
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${jetbrains.variable} ${barlow.variable}`}>
       <body>
+        <LogoutButton />
         <main>{children}</main>
         <Navbar />
       </body>
