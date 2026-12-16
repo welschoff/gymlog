@@ -150,7 +150,7 @@ export default function ExercisePicker({
           type="text"
           value={workoutName}
           onChange={(e) => setWorkoutName(e.target.value)}
-          className="text-3xl font-black p-2 mt-5 mb-2 bg-transparent w-full uppercase focus:outline-none focus:shadow-[0_2px_0_0_#71717a]"
+          className="text-3xl font-black p-2 mt-5 mb-2 bg-transparent w-full focus:outline-none focus:shadow-[0_2px_0_0_#71717a]"
         />
 
         <div className="flex flex-col gap-5 mt-4">
