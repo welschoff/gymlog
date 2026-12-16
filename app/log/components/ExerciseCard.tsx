@@ -40,7 +40,7 @@ export default function ExerciseCard({
     value: string,
   ) => {
     const updated = exercise.sets.map((set) =>
-      set.id === setId || set.id === setId ? { ...set, [field]: value } : set,
+      set.id === setId ? { ...set, [field]: value } : set,
     );
     onUpdate(updated);
   };
