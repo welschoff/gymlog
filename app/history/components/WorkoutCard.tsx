@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, ChevronRight, RotateCcw, Trash2 } from 'lucide-react';
 import { Workout } from '@/app/types/workout';
 import { getWorkoutDetails } from '@/lib/supabase/workouts';
 
@@ -92,6 +93,14 @@ export default function WorkoutCard(props: WorkoutCardProps) {
         </button>
 
         <div className="ml-3 flex items-center gap-2 sm:gap-3">
+          <Link
+            href={`/log?restartWorkoutId=${encodeURIComponent(props.id)}`}
+            aria-label="Workout neu starten"
+            title="Workout neu starten"
+            className="flex h-8 w-8 items-center justify-center text-zinc-500 hover:text-lime-400"
+          >
+            <RotateCcw size={17} aria-hidden="true" />
+          </Link>
           <button
             type="button"
             onClick={props.onDelete}

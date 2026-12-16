@@ -5,6 +5,7 @@ import { Check } from 'lucide-react';
 import ExerciseModal from './ExerciseModal';
 import ExerciseCard from './ExerciseCard';
 import { saveWorkout } from '@/lib/supabase/workouts';
+import { WorkoutRestartTemplate } from '@/app/types/workout';
 
 export type WorkoutSet = {
   id: string;
@@ -26,18 +27,37 @@ export type Exercise = {
 
 type ExercisePickerProps = {
   exercises: Exercise[];
+  initialWorkout?: WorkoutRestartTemplate | null;
 };
 
-export default function ExercisePicker({ exercises }: ExercisePickerProps) {
+export default function ExercisePicker({
+  exercises,
+  initialWorkout,
+}: ExercisePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [workoutName, setWorkoutName] = useState('NEW WORKOUT');
+  const [workoutName, setWorkoutName] = useState(
+    initialWorkout?.name ?? 'NEW WORKOUT',
+  );
   const [selectedExercises, setSelectedExercises] = useState<
     SelectedExercise[]
-  >([]);
+  >(() =>
+    initialWorkout
+      ? initialWorkout.exercises.map((exercise) => ({
+          id: exercise.id,
+          instanceId: crypto.randomUUID(),
+          name: exercise.name,
+          sets: Array.from({ length: exercise.setCount }, () => ({
+            id: crypto.randomUUID(),
+            kg: '',
+            reps: '',
+          })),
+        }))
+      : [],
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [showSavedOverlay, setShowSavedOverlay] = useState(false);
   const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(
-    null,
+    () => selectedExercises[0]?.instanceId ?? null,
   );
   const savedOverlayTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null,

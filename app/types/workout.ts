@@ -4,3 +4,12 @@ export type Workout = {
   started_at: string;
   completed_at: string | null;
 };
+
+export type WorkoutRestartTemplate = {
+  name: string;
+  exercises: {
+    id: string;
+    name: string;
+    setCount: number;
+  }[];
+};
