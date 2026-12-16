@@ -74,41 +74,52 @@ export default function WorkoutCard(props: WorkoutCardProps) {
   }, []);
 
   return (
-    <div className="bg-card p-3 rounded ring ring-gray-800">
-      <div className="flex justify-between items-start">
+    <div className="bg-card rounded-2xl overflow-hidden">
+      <div className="flex justify-between items-center px-4 py-4">
         <button
           type="button"
           onClick={toggleDetails}
           aria-expanded={isExpanded}
           aria-controls={`history-workout-details-${props.id}`}
-          className="flex items-center gap-3 text-left"
+          className="min-w-0 flex-1 text-left"
         >
-          {isExpanded ? (
-            <ChevronDown size={18} aria-hidden="true" />
-          ) : (
-            <ChevronRight size={18} aria-hidden="true" />
-          )}
-          <span>
-            <span className="block">{props.name}</span>
-            <span className="text-secondary text-xs mt-1 block">
-              {formattedDate}
-            </span>
+          <span className="block text-base font-bold text-white">
+            {props.name}
+          </span>
+          <span className="mt-1 block text-xs text-zinc-500">
+            {formattedDate}
           </span>
         </button>
-        <button
-          type="button"
-          onClick={props.onDelete}
-          aria-label="Workout löschen"
-          title="Workout löschen"
-          className="text-secondary hover:text-red-400"
-        >
-          <Trash2 size={18} aria-hidden="true" />
-        </button>
+
+        <div className="ml-3 flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={props.onDelete}
+            aria-label="Workout löschen"
+            title="Workout löschen"
+            className="flex h-8 w-8 items-center justify-center text-zinc-500 hover:text-red-400"
+          >
+            <Trash2 size={17} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleDetails}
+            aria-label={isExpanded ? 'Workout einklappen' : 'Workout anzeigen'}
+            aria-expanded={isExpanded}
+            className="flex h-8 w-6 items-center justify-center text-zinc-500"
+          >
+            {isExpanded ? (
+              <ChevronDown size={18} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={18} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
       {isExpanded && (
         <div
           id={`history-workout-details-${props.id}`}
-          className="mt-4 border-t border-gray-800 pt-3"
+          className="border-t border-zinc-800 px-4 pt-4 pb-4"
         >
           {isLoading ? (
             <p className="text-secondary text-sm">Übungen werden geladen …</p>
@@ -122,52 +133,34 @@ export default function WorkoutCard(props: WorkoutCardProps) {
               </button>
             </div>
           ) : details?.length ? (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-6">
               {exerciseGroups.map((exercise) => {
-                const completedSets = exercise.sets.filter(
-                  (set) => set.is_completed,
-                ).length;
-
                 return (
                   <div
                     key={exercise.exerciseId}
-                    className="bg-[#18181b]/50 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full box-border overflow-hidden"
+                    className="flex flex-col gap-2"
                   >
-                    <div>
-                      <h2 className="text-xl font-black uppercase tracking-wide text-white">
+                    <div className="pb-1">
+                      <span className="font-bold uppercase tracking-wider text-zinc-400 text-xs">
                         {exercise.name ?? 'Übung nicht verfügbar'}
-                      </h2>
-                      <span className="text-xs text-zinc-500 font-medium">
-                        {completedSets}/{exercise.sets.length} sets
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-[2.5rem_1fr_1fr] sm:grid-cols-[3rem_1fr_1fr] gap-2 sm:gap-3 text-[10px] font-bold text-zinc-500 uppercase tracking-widest px-1">
-                      <div className="text-center">Set</div>
-                      <div className="text-center">KG</div>
-                      <div className="text-center">Reps</div>
-                    </div>
-
-                    <div className="flex flex-col gap-3">
-                      {exercise.sets.map((set) => (
-                        <div
-                          key={set.id}
-                          className="grid grid-cols-[2.5rem_1fr_1fr] sm:grid-cols-[3rem_1fr_1fr] gap-2 sm:gap-3 items-center"
-                        >
-                          <div className="flex justify-center">
-                            <span className="w-7 h-7 flex items-center justify-center rounded-full border border-zinc-800 text-xs text-zinc-400 font-bold">
-                              {set.set_order}
-                            </span>
-                          </div>
-                          <div className="w-full min-w-0 bg-zinc-900/40 border border-zinc-800 rounded-xl py-2 px-1 sm:px-3 text-center text-sm font-semibold text-white">
-                            {set.is_completed ? set.weight : '—'}
-                          </div>
-                          <div className="w-full min-w-0 bg-zinc-900/40 border border-zinc-800 rounded-xl py-2 px-1 sm:px-3 text-center text-sm font-semibold text-white">
-                            {set.is_completed ? set.reps : '—'}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    {exercise.sets.map((set) => (
+                      <div
+                        key={set.id}
+                        className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-2"
+                      >
+                        <span className="text-xs text-zinc-600 font-bold">
+                          {set.set_order}
+                        </span>
+                        <span className="text-sm text-zinc-400">
+                          {set.is_completed ? set.weight : '—'} kg
+                          <span className="mx-2">×</span>
+                          {set.is_completed ? set.reps : '—'} reps
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 );
               })}
