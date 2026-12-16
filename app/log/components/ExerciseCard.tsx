@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { SelectedExercise, WorkoutSet } from '@/app/types/exercise';
+import { parseWorkoutSet } from '@/lib/workout-validation';
 
 export type WorkoutSetField = 'kg' | 'reps';
 
@@ -45,9 +46,10 @@ export default function ExerciseCard({
     onUpdate(updated);
   };
 
-  const completedSets = exercise.sets.filter(
-    (s) => s.kg !== '' && s.reps !== '',
-  ).length;
+  const completedSets = exercise.sets.filter((set) => {
+    const parsedSet = parseWorkoutSet(set);
+    return !('error' in parsedSet) && parsedSet.isCompleted;
+  }).length;
 
   return (
     <div className="bg-[#18181b]/50 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full box-border overflow-hidden">

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { SelectedExercise } from '@/app/types/exercise';
 import type { WorkoutRestartTemplate } from '@/app/types/workout';
+import { parseWorkoutSet } from '@/lib/workout-validation';
 
 export async function getUser() {
   const supabase = await createClient();
@@ -240,6 +241,39 @@ export async function saveWorkout(
     return { success: false, error: 'At least one exercise is required.' };
   }
 
+  const validatedSets: {
+    exerciseId: string;
+    weight: number;
+    reps: number;
+    setOrder: number;
+    isCompleted: boolean;
+  }[] = [];
+
+  for (const exercise of exercises) {
+    if (
+      !exercise ||
+      typeof exercise.id !== 'string' ||
+      !Array.isArray(exercise.sets)
+    ) {
+      return { success: false, error: 'Invalid exercise data.' };
+    }
+
+    for (const [index, set] of exercise.sets.entries()) {
+      const parsedSet = parseWorkoutSet(set);
+      if ('error' in parsedSet) {
+        return { success: false, error: parsedSet.error };
+      }
+
+      validatedSets.push({
+        exerciseId: exercise.id,
+        weight: parsedSet.weight,
+        reps: parsedSet.reps,
+        setOrder: index + 1,
+        isCompleted: parsedSet.isCompleted,
+      });
+    }
+  }
+
   try {
     const { data: workout, error: workoutError } = await supabase
       .from('workouts')
@@ -253,21 +287,14 @@ export async function saveWorkout(
 
     if (workoutError) throw workoutError;
 
-    const setsToInsert = exercises.flatMap((exercise) =>
-      exercise.sets.map((set, index) => {
-        const parsedWeight = parseFloat(set.kg.replace(',', '.'));
-        const parsedReps = parseInt(set.reps, 10);
-
-        return {
-          workout_id: workout.id,
-          exercise_id: exercise.id,
-          weight: isNaN(parsedWeight) ? 0 : parsedWeight,
-          reps: isNaN(parsedReps) ? 0 : parsedReps,
-          set_order: index + 1,
-          is_completed: set.kg !== '' && set.reps !== '',
-        };
-      }),
-    );
+    const setsToInsert = validatedSets.map((set) => ({
+      workout_id: workout.id,
+      exercise_id: set.exerciseId,
+      weight: set.weight,
+      reps: set.reps,
+      set_order: set.setOrder,
+      is_completed: set.isCompleted,
+    }));
 
     if (setsToInsert.length > 0) {
       const { error: setsError } = await supabase
