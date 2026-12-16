@@ -1,7 +1,16 @@
+'use client';
+
 import { LayoutGridCircles, Plus, List } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import NavLink from './NavLink';
 
 function Navbar() {
+  const pathname = usePathname();
+
+  if (pathname === '/login') {
+    return null;
+  }
+
   return (
     <div
       suppressHydrationWarning
