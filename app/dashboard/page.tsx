@@ -4,26 +4,31 @@ import { getWorkouts } from '@/lib/supabase/workouts';
 import Link from 'next/link';
 
 export default async function DashboardPage() {
-  const recentWorkouts = await getWorkouts(5);
+  const recentWorkouts = await getWorkouts(10);
 
   return (
-    <div className="p-5">
-      <h1 className="text-5xl font-black font-header mb-5">
+    <div className="flex h-dvh flex-col overflow-hidden px-5 pt-5 pb-20">
+      <h1 className="mb-5 shrink-0 text-5xl font-black font-header">
         YOUR
         <br />
         DASHBOARD
       </h1>
-      <div className="flex flex-col gap-5">
-        <LastSevenDaysCard />
+      <div className="flex min-h-0 flex-1 flex-col gap-5">
+        <div className="shrink-0">
+          <LastSevenDaysCard />
+        </div>
         <Link
           href="/log"
-          className="p-5 bg-highlight text-black font-extrabold text-center rounded-2xl w-full"
+          className="w-full shrink-0 rounded-2xl bg-highlight p-5 text-center font-extrabold text-black"
         >
           + START WORKOUT
         </Link>
-        <div>
+        <div className="flex min-h-0 flex-1 flex-col">
           <span className="text-secondary text-xs">Recent Workouts</span>
-          <WorkoutList initialWorkouts={recentWorkouts || []} />
+          <WorkoutList
+            initialWorkouts={recentWorkouts || []}
+            fitAvailableSpace
+          />
         </div>
       </div>
     </div>

@@ -14,9 +14,9 @@ function WorkoutCard({ ...props }: WorkoutCardProps) {
   });
 
   return (
-    <div className="bg-card p-3 rounded ring ring-gray-800 flex justify-between items-start">
-      <div>
-        <span>{props.name}</span>
+    <div className="flex h-[4.25rem] shrink-0 items-center justify-between rounded bg-card p-3 ring ring-gray-800">
+      <div className="min-w-0">
+        <span className="block truncate">{props.name}</span>
         <div className="text-secondary text-xs mt-1">
           <span>{formattedDate}</span>
         </div>
