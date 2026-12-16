@@ -29,7 +29,7 @@ export default async function LogPage({ searchParams }: LogPageProps) {
         </p>
       )}
       <ExercisePicker
-        exercises={exercises ?? []}
+        exercises={exercises}
         initialWorkout={restartWorkout}
       />
     </div>

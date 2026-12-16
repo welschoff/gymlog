@@ -26,7 +26,7 @@ export default async function DashboardPage() {
         <div className="flex min-h-0 flex-1 flex-col">
           <span className="text-secondary text-xs">Recent Workouts</span>
           <WorkoutList
-            initialWorkouts={recentWorkouts || []}
+            initialWorkouts={recentWorkouts}
             fitAvailableSpace
           />
         </div>

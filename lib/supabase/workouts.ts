@@ -35,11 +35,11 @@ export async function getLastSevenDaysWorkouts() {
     .gte('completed_at', startDate.toISOString());
 
   if (error) {
-    console.error('Fehler beim Laden der Workouts:', error);
-    return [];
+    console.error('Fehler beim Laden der Workouts der letzten 7 Tage:', error);
+    throw new Error('Failed to load recent workouts.');
   }
 
-  return workouts || [];
+  return workouts ?? [];
 }
 
 export async function getWorkouts(limit?: number) {
@@ -60,10 +60,10 @@ export async function getWorkouts(limit?: number) {
 
   if (error) {
     console.error('Fehler beim Laden der Workouts:', error);
-    return [];
+    throw new Error('Failed to load workouts.');
   }
 
-  return workouts || [];
+  return workouts ?? [];
 }
 
 export async function getWorkoutDetails(workoutId: string) {
@@ -213,11 +213,16 @@ export async function deleteWorkout(workoutId: string) {
 export async function getExercises() {
   const supabase = await createClient();
 
-  const { data: exercises } = await supabase
+  const { data: exercises, error } = await supabase
     .from('exercises')
     .select('id, name');
 
-  return exercises;
+  if (error) {
+    console.error('Fehler beim Laden der Übungen:', error);
+    throw new Error('Failed to load exercises.');
+  }
+
+  return exercises ?? [];
 }
 
 export async function saveWorkout(
