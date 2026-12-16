@@ -3,8 +3,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { SelectedExercise } from '@/app/log/components/ExercisePicker';
-import { WorkoutRestartTemplate } from '@/app/types/workout';
+import type { SelectedExercise } from '@/app/types/exercise';
+import type { WorkoutRestartTemplate } from '@/app/types/workout';
 
 export async function getUser() {
   const supabase = await createClient();

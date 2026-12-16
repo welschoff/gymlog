@@ -5,25 +5,12 @@ import { Check } from 'lucide-react';
 import ExerciseModal from './ExerciseModal';
 import ExerciseCard from './ExerciseCard';
 import { saveWorkout } from '@/lib/supabase/workouts';
-import { WorkoutRestartTemplate } from '@/app/types/workout';
-
-export type WorkoutSet = {
-  id: string;
-  kg: string;
-  reps: string;
-};
-
-export type SelectedExercise = {
-  id: string;
-  instanceId: string;
-  name: string;
-  sets: WorkoutSet[];
-};
-
-export type Exercise = {
-  id: string;
-  name: string;
-};
+import type {
+  Exercise,
+  SelectedExercise,
+  WorkoutSet,
+} from '@/app/types/exercise';
+import type { WorkoutRestartTemplate } from '@/app/types/workout';
 
 type ExercisePickerProps = {
   exercises: Exercise[];

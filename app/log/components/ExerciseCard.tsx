@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { SelectedExercise, WorkoutSet } from './ExercisePicker';
+import type { SelectedExercise, WorkoutSet } from '@/app/types/exercise';
 
 export type WorkoutSetField = 'kg' | 'reps';
 
