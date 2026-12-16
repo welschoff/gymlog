@@ -5,7 +5,7 @@ import ExerciseModal from './ExerciseModal';
 import ExerciseCard from './ExerciseCard';
 import { saveWorkout } from '@/lib/supabase/workouts';
 
-export type Set = {
+export type WorkoutSet = {
   id: string;
   kg: string;
   reps: string;
@@ -15,10 +15,10 @@ export type SelectedExercise = {
   id: string;
   instanceId: string;
   name: string;
-  sets: Set[];
+  sets: WorkoutSet[];
 };
 
-type Exercise = {
+export type Exercise = {
   id: string;
   name: string;
 };
@@ -34,8 +34,11 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
     SelectedExercise[]
   >([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(
+    null,
+  );
 
-  const handleSelectExercise = (exercise: Exercise) => {
+  const handleSelectExercise = (exercise: Exercise): void => {
     const newInstance: SelectedExercise = {
       id: exercise.id, // Das ist die echte ID aus der DB!
       instanceId: crypto.randomUUID(),
@@ -44,16 +47,29 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
     };
 
     setSelectedExercises((prev) => [...prev, newInstance]);
+    setExpandedExerciseId(newInstance.instanceId);
     setIsOpen(false);
   };
 
-  const handleRemoveExercise = (instanceId: string) => {
+  const handleRemoveExercise = (instanceId: string): void => {
     setSelectedExercises((prev) =>
       prev.filter((item) => item.instanceId !== instanceId),
     );
+    setExpandedExerciseId((current) =>
+      current === instanceId ? null : current,
+    );
   };
 
-  const handleUpdateExercise = (instanceId: string, updatedSets: Set[]) => {
+  const handleToggleExercise = (instanceId: string): void => {
+    setExpandedExerciseId((current) =>
+      current === instanceId ? null : instanceId,
+    );
+  };
+
+  const handleUpdateExercise = (
+    instanceId: string,
+    updatedSets: WorkoutSet[],
+  ): void => {
     setSelectedExercises((prev) =>
       prev.map((ex) =>
         ex.instanceId === instanceId ? { ...ex, sets: updatedSets } : ex,
@@ -74,6 +90,7 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
       if (result.success) {
         alert('Workout saved successfully!');
         setSelectedExercises([]);
+        setExpandedExerciseId(null);
       } else {
         alert(`Error: ${result.error}`);
       }
@@ -86,7 +103,7 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
   };
 
   return (
-    <div className="relative min-h-screen bg-black text-white pb-24">
+    <div className="relative h-dvh overflow-y-auto overscroll-contain bg-black text-white pb-24">
       <div className="max-w-xl mx-auto px-4">
         <input
           type="text"
@@ -111,6 +128,8 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
                 <ExerciseCard
                   key={exercise.instanceId}
                   exercise={exercise}
+                  isExpanded={expandedExerciseId === exercise.instanceId}
+                  onToggle={() => handleToggleExercise(exercise.instanceId)}
                   onRemove={() => handleRemoveExercise(exercise.instanceId)}
                   onUpdate={(updatedSets) =>
                     handleUpdateExercise(exercise.instanceId, updatedSets)
@@ -122,7 +141,10 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => {
+              setExpandedExerciseId(null);
+              setIsOpen(true);
+            }}
             className="border border-dashed border-[#494952] p-4 w-full rounded-xl text-[#8e8e93] hover:border-gray-400 transition-colors uppercase font-bold text-sm tracking-wider"
           >
             + Add Exercise
