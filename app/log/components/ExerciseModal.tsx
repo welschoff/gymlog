@@ -1,12 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SelectedExercise } from './ExercisePicker';
-
-type Exercise = {
-  id: string;
-  name: string;
-};
+import { Exercise, SelectedExercise } from './ExercisePicker';
 
 type ExerciseModalProps = {
   exercises: Exercise[];
