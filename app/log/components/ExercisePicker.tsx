@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import ExerciseModal from './ExerciseModal';
 import ExerciseCard from './ExerciseCard';
 import { saveWorkout } from '@/lib/supabase/workouts';
@@ -34,8 +35,21 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
     SelectedExercise[]
   >([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [showSavedOverlay, setShowSavedOverlay] = useState(false);
   const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(
     null,
+  );
+  const savedOverlayTimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+
+  useEffect(
+    () => () => {
+      if (savedOverlayTimeout.current !== null) {
+        clearTimeout(savedOverlayTimeout.current);
+      }
+    },
+    [],
   );
 
   const handleSelectExercise = (exercise: Exercise): void => {
@@ -88,7 +102,14 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
       const result = await saveWorkout(workoutName, selectedExercises);
 
       if (result.success) {
-        alert('Workout saved successfully!');
+        if (savedOverlayTimeout.current !== null) {
+          clearTimeout(savedOverlayTimeout.current);
+        }
+        setShowSavedOverlay(true);
+        savedOverlayTimeout.current = setTimeout(() => {
+          setShowSavedOverlay(false);
+          savedOverlayTimeout.current = null;
+        }, 2000);
         setSelectedExercises([]);
         setExpandedExerciseId(null);
       } else {
@@ -170,6 +191,19 @@ export default function ExercisePicker({ exercises }: ExercisePickerProps) {
           onClose={() => setIsOpen(false)}
           onSelect={handleSelectExercise}
         />
+      )}
+
+      {showSavedOverlay && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 px-4"
+        >
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-8 py-6 text-center shadow-xl">
+            <Check size={32} className="text-lime-400" aria-hidden="true" />
+            <p className="text-lg font-bold text-white">Workout gespeichert</p>
+          </div>
+        </div>
       )}
     </div>
   );
